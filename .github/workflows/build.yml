@@ -12,7 +12,16 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name != 'pull_request_review' || github.event.review.state == 'approved'
+    # Only run for FIDO Alliance owned repo or approved PRs into main.
+    if: >-
+      github.repository_owner == 'fido-alliance' &&
+      (
+        github.event_name != 'pull_request_review' ||
+        (
+          github.event.review.state == 'approved' &&
+          github.event.pull_request.base.ref == 'main'
+        )
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -94,7 +103,7 @@ jobs:
 
   deploy:
     needs: build
-    if: needs.build.outputs.deploy == 'true'
+    if: github.repository_owner == 'fido-alliance' && needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
